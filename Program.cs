@@ -1,180 +1,236 @@
-﻿
+﻿//**************************************************************************************************************
+//* Практическая работа №15, вариант 8 *
+//* Выполнил Тарасов Александр, группа 2ИСПд *
+//* Задание: создать массив в файле и найти произведение элементов, кратных 5, с нечётными номерами *
 //**************************************************************************************************************
-//*практическая работа №15 варииант 8                                                                          *
-//*Выполнил Тарасов Александр группа 2ИСПд                                                                     *
-//*задание составить программу для создания массива в файле и поиска произведения элементов в нем кратных 5    *
-//**************************************************************************************************************
-using System;
-using System.IO;
 
-namespace Prakticheskaya15
-{
-    class Program
-    {
-        static void HandleError(Exception ex)
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"Ошибка: {ex.Message}");
-            Console.ResetColor();
-            Console.BackgroundColor = ConsoleColor.Blue;
-            Console.ForegroundColor = ConsoleColor.White;
-        }
+using System; // Подключение стандартной библиотеки System для работы с консолью, математикой и другими функциями
+using System.IO; // Подключение библиотеки System.IO для работы с файлами и потоками чтения и записи
 
-        static bool WriteToFile(string filepath, int count)
-        {
-            bool writeOk = false;
-            try
-            {
-                if (string.IsNullOrWhiteSpace(filepath))
-                    throw new IOException("Путь к файлу не может быть пустым.");
+namespace Prakticheskaya15 // Создание пространства имён Prakticheskaya15
+{ // Начало пространства имён
 
-                if (count <= 0)
-                    throw new FormatException("Количество чисел должно быть больше 0.");
+    class Program // Создание основного класса Program, в котором находятся все методы программы
+    { // Начало класса Program
 
-                FileStream F1 = new FileStream(filepath, FileMode.Create); // создание файлового потока
-                StreamWriter writer = new StreamWriter(F1); // создание переменной потока для записи в файл
+        // Статический метод для обработки ошибок, принимает объект исключения типа Exception
+        static void HandleError(Exception ex) // static — метод принадлежит классу, void — ничего не возвращает, ex — информация об ошибке
+        { // Начало метода HandleError
+            Console.ForegroundColor = ConsoleColor.Red; // Установка красного цвета текста консоли
+            Console.WriteLine($"Ошибка: {ex.Message}"); // Вывод слова "Ошибка" и сообщения об ошибке из свойства Message
+            Console.ResetColor(); // Сброс цветов консоли к стандартным
+            Console.BackgroundColor = ConsoleColor.Blue; // Установка синего цвета фона консоли
+            Console.ForegroundColor = ConsoleColor.White; // Установка белого цвета текста консоли
+        } // Конец метода HandleError
 
-                Random rnd = new Random();
-                double number;
-                for (int i = 0; i < count; i++)
-                {
-                    number = Math.Round(rnd.NextDouble() * (10.5 - (-10.5)) + (-10.5), 1);
-                    writer.Write(number + " "); // запись числа в поток
-                }
-                writer.Close(); // ОБЯЗАТЕЛЬНО закрываем поток
-                writeOk = true;
-            }
-            catch (IOException ioEx) // обработка исключений типа IOException
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"Ошибка открытия файла для записи. Проверьте месторасположение файла.\n{ioEx.Message}");
-                Console.ForegroundColor = ConsoleColor.White;
-            }
-            catch (FormatException fEx)
-            {
-                HandleError(fEx);
-            }
-            catch (Exception ex)
-            {
-                HandleError(ex);
-            }
-            return writeOk;
-        }
+        // Статический метод для записи случайных чисел в файл
+        static bool WriteToFile(string filepath, int count) // bool — возвращает true или false, filepath — путь к файлу, count — количество чисел
+        { // Начало метода WriteToFile
 
-        static double[] ReadFromFile(string filepath, int count)
-        {
-            double[] array = null; // динамический массив для считывания данных из файла
-            string tempStr;
-            try
-            {
-                Array.Resize(ref array, count); // изменение размерности
-                Console.WriteLine($"\nСодержимое файла {filepath}");
-                Console.WriteLine();
+            bool writeOk = false; // Создание логической переменной writeOk, изначально запись считается неуспешной
 
-                FileStream F2 = new FileStream(filepath, FileMode.Open); // создание файлового потока
-                StreamReader reader = new StreamReader(F2); // создание переменной потока для чтения из файла
-                while ((tempStr = reader.ReadLine()) != null) // пока не достигнут конец файла
-                {
-                    tempStr = tempStr.Trim(); // удаление пробелов в начале и в конце строки
-                                              // разбиение строки на подстроки, убирание двойных пробелов (на всякий случай!)
-                    string[] text = tempStr.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                    for (int i = 0; i < Math.Min(text.Length, array.Length); i++)
-                        array[i] = double.Parse(text[i]);
-                }
-                reader.Close(); // ОБЯЗАТЕЛЬНО закрываем поток
-            }
-            catch (IOException ioEx) // обработка исключений типа IOException
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"Ошибка открытия файла для чтения. Проверьте месторасположение файла.\n{ioEx.Message}");
-                Console.ForegroundColor = ConsoleColor.White;
-                return null;
-            }
-            catch (FormatException fEx)
-            {
-                HandleError(fEx);
-                return null;
-            }
-            catch (Exception ex)
-            {
-                HandleError(ex);
-                return null;
-            }
-            return array;
-        }
+            try // Начало блока try, в котором выполняются операции, способные вызвать исключения
+            { // Начало блока try
 
-        static void Main(string[] args)
-        {
-            Console.BackgroundColor = ConsoleColor.Blue;
-            Console.ForegroundColor = ConsoleColor.White;
-            Console.Title = "Практическая работа № 15";
-            Console.Clear();
+                if (string.IsNullOrWhiteSpace(filepath)) // Проверка, пустой ли путь к файлу или состоит ли он только из пробелов
+                    throw new IOException("Путь к файлу не может быть пустым."); // Создание и вызов исключения IOException, если путь пустой
 
-            string repeat = "да";
-            while (repeat == "да" || repeat == "д")
-            {
-                string filepath = string.Empty; // путь размещения файла
-                int count = 0;
+                if (count <= 0) // Проверка, что количество чисел больше нуля
+                    throw new FormatException("Количество чисел должно быть больше 0."); // Вызов исключения FormatException, если количество неправильное
 
-                Console.WriteLine("Здравствуйте.\nУкажите путь сохранения файла,\n\tнапример: D:\\Documents\\2ИСП\\PR15.txt");
-                filepath = Console.ReadLine();
-                Console.WriteLine();
+                FileStream F1 = new FileStream(filepath, FileMode.Create); // Создание файлового потока F1 для работы с файлом; FileMode.Create создаёт новый файл или перезаписывает существующий
+                StreamWriter writer = new StreamWriter(F1); // Создание объекта writer для записи данных в файл через файловый поток F1
 
-                try
-                {
-                    Console.Write("Введите количество чисел: ");
-                    count = Int32.Parse(Console.ReadLine());
-                }
-                catch (FormatException fEx)
-                {
-                    HandleError(fEx);
-                    Console.Write("\nПовторить выполнение программы? (да/нет): ");
-                    repeat = Console.ReadLine().ToLower();
-                    Console.WriteLine();
-                    continue;
-                }
+                Random rnd = new Random(); // Создание объекта rnd класса Random для генерации случайных чисел
+                double number; // Объявление переменной number типа double для хранения случайного дробного числа
 
-                // 1. Запись в файл
-                bool writeOk = WriteToFile(filepath, count);
-                if (!writeOk) // если проблема с записью в файл, то дальше не работаем с ним
-                {
-                    Console.Write("\nПовторить выполнение программы? (да/нет): ");
-                    repeat = Console.ReadLine().ToLower();
-                    Console.WriteLine();
-                    continue;
-                }
+                for (int i = 0; i < count; i++) // Цикл for повторяется count раз; i — счётчик, начинается с 0 и увеличивается на 1
+                { // Начало цикла for
 
-                // 2. Чтение из файла
-                double[] array = ReadFromFile(filepath, count);
-                if (array != null)
-                {
-                    double product = 1;
-                    bool found = false;
+                    number = Math.Round(rnd.NextDouble() * (10.5 - (-10.5)) + (-10.5), 1); // Генерация случайного дробного числа от -10.5 до 10.5 и округление до одного знака после запятой
 
-                    for (int i = 0; i < array.Length; i++) // вывод массива на экран
-                    {
-                        Console.WriteLine($"{i + 1} элемент: {array[i]}");
-                        if ((i + 1) % 2 != 0 && array[i] % 5 == 0)
-                        {
-                            product *= array[i];
-                            found = true;
-                        }
-                    }
+                    writer.Write(number + " "); // Запись случайного числа и пробела в файл через поток writer
 
-                    Console.WriteLine();
-                    if (found)
-                        Console.WriteLine($"Произведение элементов, кратных 5, с нечетными номерами: {Math.Round(product, 3)}");
-                    else
-                        Console.WriteLine("Элементов, кратных 5, с нечетными номерами в файле нет.");
-                }
+                } // Конец цикла for
 
-                Console.Write("\nПовторить выполнение программы? (да/нет): ");
-                repeat = Console.ReadLine().ToLower();
-                Console.WriteLine();
-            }
+                writer.Close(); // Закрытие потока записи, чтобы завершить запись и освободить ресурсы
 
-            Console.WriteLine("Нажмите любую клавишу для выхода...");
-            Console.ReadKey();
-        }
-    }
-}
+                writeOk = true; // Присваивание true переменной writeOk, означающее успешную запись данных в файл
+
+            } // Конец блока try
+
+            catch (IOException ioEx) // Перехват ошибок ввода-вывода, связанных с файлами; ioEx содержит информацию об ошибке
+            { // Начало блока обработки IOException
+                Console.ForegroundColor = ConsoleColor.Red; // Установка красного цвета текста
+                Console.WriteLine($"Ошибка открытия файла для записи. Проверьте месторасположение файла.\n{ioEx.Message}"); // Вывод сообщения об ошибке и её описания; \n переносит текст на новую строку
+                Console.ForegroundColor = ConsoleColor.White; // Возвращение белого цвета текста
+            } // Конец блока catch IOException
+
+            catch (FormatException fEx) // Перехват ошибок формата данных
+            { // Начало блока catch FormatException
+                HandleError(fEx); // Вызов метода HandleError для вывода сообщения об ошибке
+            } // Конец блока catch FormatException
+
+            catch (Exception ex) // Перехват остальных исключений, не обработанных предыдущими блоками catch
+            { // Начало блока catch Exception
+                HandleError(ex); // Передача информации об ошибке в метод HandleError
+            } // Конец блока catch Exception
+
+            return writeOk; // Возврат результата записи: true, если запись успешна, или false, если произошла ошибка
+
+        } // Конец метода WriteToFile
+
+        // Статический метод для чтения чисел из файла и сохранения их в массив
+        static double[] ReadFromFile(string filepath, int count) // double[] — метод возвращает массив дробных чисел, filepath — путь к файлу, count — количество элементов
+        { // Начало метода ReadFromFile
+
+            double[] array = null; // Объявление массива типа double, изначально он не создан и имеет значение null
+            string tempStr; // Создание строковой переменной tempStr для временного хранения прочитанной строки из файла
+
+            try // Начало блока try для обработки возможных ошибок при чтении файла
+            { // Начало блока try
+
+                Array.Resize(ref array, count); // Создание массива нужного размера count; ref позволяет изменить исходную ссылку на массив
+                Console.WriteLine($"\nСодержимое файла {filepath}"); // Вывод заголовка с путём к файлу; \n выполняет переход на новую строку
+                Console.WriteLine(); // Вывод пустой строки
+
+                FileStream F2 = new FileStream(filepath, FileMode.Open); // Создание файлового потока F2 для открытия существующего файла в режиме чтения
+                StreamReader reader = new StreamReader(F2); // Создание объекта reader для чтения данных из файла через поток F2
+
+                while ((tempStr = reader.ReadLine()) != null) // Цикл while читает строки из файла, пока ReadLine не вернёт null, то есть пока не достигнут конец файла
+                { // Начало цикла while
+
+                    tempStr = tempStr.Trim(); // Удаление пробелов и других пустых символов в начале и конце прочитанной строки
+
+                    // Разбиение строки на отдельные подстроки и удаление пустых элементов, которые могут появиться из-за нескольких пробелов
+                    string[] text = tempStr.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); // Разделение строки по пробелам; Split разбивает строку, RemoveEmptyEntries удаляет пустые элементы
+
+                    for (int i = 0; i < Math.Min(text.Length, array.Length); i++) // Цикл перебирает элементы; Math.Min выбирает меньшее из количества прочитанных значений и размера массива
+                        array[i] = double.Parse(text[i]); // Преобразование очередной строки text[i] в число double и запись числа в массив array
+
+                } // Конец цикла while
+
+                reader.Close(); // Закрытие потока чтения файла и освобождение ресурсов
+
+            } // Конец блока try
+
+            catch (IOException ioEx) // Перехват ошибок ввода-вывода при открытии или чтении файла
+            { // Начало блока catch IOException
+                Console.ForegroundColor = ConsoleColor.Red; // Установка красного цвета текста
+                Console.WriteLine($"Ошибка открытия файла для чтения. Проверьте месторасположение файла.\n{ioEx.Message}"); // Вывод сообщения об ошибке и её описания
+                Console.ForegroundColor = ConsoleColor.White; // Возвращение белого цвета текста
+                return null; // Возврат null, означающий, что прочитать массив не удалось
+            } // Конец блока catch IOException
+
+            catch (FormatException fEx) // Перехват ошибки преобразования строки в число
+            { // Начало блока catch FormatException
+                HandleError(fEx); // Вызов метода обработки ошибки
+                return null; // Возврат null, так как данные не удалось корректно преобразовать
+            } // Конец блока catch FormatException
+
+            catch (Exception ex) // Перехват остальных возможных исключений
+            { // Начало блока catch Exception
+                HandleError(ex); // Вызов метода обработки ошибки
+                return null; // Возврат null при возникновении непредусмотренной ошибки
+            } // Конец блока catch Exception
+
+            return array; // Возврат заполненного массива после успешного чтения файла
+
+        } // Конец метода ReadFromFile
+
+        // Главный статический метод Main, с которого начинается выполнение программы
+        static void Main(string[] args) // static — принадлежит классу, void — не возвращает значение, args — массив аргументов командной строки
+        { // Начало метода Main
+
+            Console.BackgroundColor = ConsoleColor.Blue; // Установка синего цвета фона консоли
+            Console.ForegroundColor = ConsoleColor.White; // Установка белого цвета текста консоли
+            Console.Title = "Практическая работа № 15"; // Установка заголовка окна консоли
+            Console.Clear(); // Очистка экрана консоли
+
+            string repeat = "да"; // Создание строковой переменной repeat и присваивание ей значения "да"
+
+            while (repeat == "да" || repeat == "д") // Цикл while работает, пока пользователь вводит "да" или "д"; || означает логическое ИЛИ
+            { // Начало цикла while
+
+                string filepath = string.Empty; // Создание строковой переменной filepath для хранения пути к файлу; string.Empty означает пустую строку
+                int count = 0; // Создание целочисленной переменной count для хранения количества чисел, начальное значение 0
+
+                Console.WriteLine("Здравствуйте.\nУкажите путь сохранения файла,\n\tнапример: D:\\Documents\\2ИСП\\PR15.txt"); // Вывод приветствия и просьбы указать путь к файлу; \n — новая строка, \t — табуляция, \\ — обратный слеш
+                filepath = Console.ReadLine(); // Считывание введённого пользователем пути к файлу и сохранение его в переменную filepath
+                Console.WriteLine(); // Вывод пустой строки
+
+                try // Начало блока try для проверки и преобразования количества чисел
+                { // Начало блока try
+
+                    Console.Write("Введите количество чисел: "); // Вывод приглашения для ввода количества чисел
+                    count = Int32.Parse(Console.ReadLine()); // Считывание строки с клавиатуры и преобразование её в целое число типа Int32
+
+                } // Конец блока try
+
+                catch (FormatException fEx) // Перехват ошибки, если пользователь ввёл не целое число
+                { // Начало блока catch
+                    HandleError(fEx); // Вывод сообщения об ошибке через метод HandleError
+                    Console.Write("\nПовторить выполнение программы? (да/нет): "); // Предложение повторить выполнение программы; \n — переход на новую строку
+                    repeat = Console.ReadLine().ToLower(); // Считывание ответа пользователя и перевод всех букв в нижний регистр
+                    Console.WriteLine(); // Вывод пустой строки
+                    continue; // Прерывание текущей итерации цикла и переход к следующему повторению while
+                } // Конец блока catch
+
+                // 1. Запись случайных чисел в файл
+                bool writeOk = WriteToFile(filepath, count); // Вызов метода WriteToFile с передачей пути и количества чисел; сохранение результата в переменную writeOk
+
+                if (!writeOk) // Проверка, была ли запись успешной; ! означает логическое НЕ
+                { // Начало условия if
+                    Console.Write("\nПовторить выполнение программы? (да/нет): "); // Вывод вопроса о повторном запуске
+                    repeat = Console.ReadLine().ToLower(); // Считывание ответа и перевод его в нижний регистр
+                    Console.WriteLine(); // Вывод пустой строки
+                    continue; // Пропуск оставшейся части цикла и переход к следующей итерации while
+                } // Конец условия if
+
+                // 2. Чтение чисел из файла в массив
+                double[] array = ReadFromFile(filepath, count); // Вызов метода ReadFromFile и сохранение возвращённого массива в переменную array
+
+                if (array != null) // Проверка, удалось ли прочитать файл и получить массив; null означает отсутствие массива
+                { // Начало условия if
+
+                    double product = 1; // Создание переменной product для хранения произведения элементов; начальное значение 1 используется при умножении
+                    bool found = false; // Создание логической переменной found; false означает, что подходящие элементы пока не найдены
+
+                    for (int i = 0; i < array.Length; i++) // Цикл for перебирает все элементы массива; i — индекс, array.Length — количество элементов
+                    { // Начало цикла for
+
+                        Console.WriteLine($"{i + 1} элемент: {array[i]}"); // Вывод номера элемента и его значения; i + 1 нужен, чтобы нумерация начиналась с 1, а не с 0
+
+                        if ((i + 1) % 2 != 0 && array[i] % 5 == 0) // Проверка двух условий: номер элемента нечётный и значение элемента кратно 5; % — остаток от деления, && — логическое И
+                        { // Начало условия if
+
+                            product *= array[i]; // Умножение текущего значения элемента на произведение, записанное в product; сокращённая запись product = product * array[i]
+                            found = true; // Присваивание true переменной found, означающее, что подходящий элемент найден
+
+                        } // Конец условия if
+
+                    } // Конец цикла for
+
+                    Console.WriteLine(); // Вывод пустой строки для оформления
+
+                    if (found) // Проверка, были ли найдены элементы, удовлетворяющие условиям
+                        Console.WriteLine($"Произведение элементов, кратных 5, с нечетными номерами: {Math.Round(product, 3)}"); // Если элементы найдены, вывод произведения с округлением до трёх знаков после запятой
+                    else // Выполняется, если подходящих элементов не найдено
+                        Console.WriteLine("Элементов, кратных 5, с нечетными номерами в файле нет."); // Вывод сообщения об отсутствии подходящих элементов
+
+                } // Конец условия if (array != null)
+
+                Console.Write("\nПовторить выполнение программы? (да/нет): "); // Вывод вопроса о повторном запуске программы
+                repeat = Console.ReadLine().ToLower(); // Считывание ответа пользователя и перевод его в нижний регистр
+                Console.WriteLine(); // Вывод пустой строки для оформления
+
+            } // Конец цикла while
+
+            Console.WriteLine("Нажмите любую клавишу для выхода..."); // Вывод сообщения о завершении работы программы
+            Console.ReadKey(); // Ожидание нажатия любой клавиши перед закрытием консоли
+
+        } // Конец метода Main
+
+    } // Конец класса Program
+
+} // Конец пространства имён Prakticheskaya15
